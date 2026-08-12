@@ -1,0 +1,46 @@
+﻿@model GerenciadorAcademico.Models.Projeto
+
+@{
+    ViewData["Title"] = "Excluir Projeto";
+}
+
+<h2>Excluir Projeto</h2>
+
+<hr />
+
+<div class="alert alert-warning">
+    <strong>Atenção!</strong>
+    Tem certeza de que deseja excluir este projeto?
+</div>
+
+<div class="card mb-4">
+    <div class="card-body">
+
+        <h4>@Model.Titulo</h4>
+
+        <p>
+            <strong>Descrição:</strong>
+            @Model.Descricao
+        </p>
+
+        <p>
+            <strong>Carga Horária:</strong>
+            @Model.CargaHoraria horas
+        </p>
+
+    </div>
+</div>
+
+<form asp-action="Excluir" method="post">
+
+    <input type="hidden" asp-for="Id" />
+
+    <button type="submit" class="btn btn-danger">
+        Confirmar Exclusão
+    </button>
+
+    <a asp-action="Index" class="btn btn-secondary ms-2">
+        Cancelar
+    </a>
+
+</form>
