@@ -15,11 +15,20 @@ public class ProjetosController : Controller
 
     // LISTAR
     [HttpGet]
-    public IActionResult Index()
+    public IActionResult Index(string? pesquisa, string? ordenarPor)
     {
-        var projetos = _projetoService.Listar();
+        var projetos = _projetoService.PesquisarPorTitulo(pesquisa);
+        projetos = _projetoService.Ordenar(projetos, ordenarPor);
 
-        return View(projetos);
+        var model = new ProjetosIndexViewModel
+        {
+            projetos = projetos,
+            textopesquisa = pesquisa,
+            quantidadetotal = projetos.Count,
+            ordenarPor = ordenarPor
+        };
+
+        return View(model);
     }
 
     // DETALHES

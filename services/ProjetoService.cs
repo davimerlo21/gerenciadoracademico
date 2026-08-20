@@ -5,13 +5,64 @@ namespace GerenciadorAcademico.Services;
 
 public class ProjetoService : IProjetoService
 {
-    private readonly List<Projeto> _projetos = new();
+    private readonly List<Projeto> _projetos =
+    [
+        new Projeto
+        {
+            Id = 1,
+            Titulo = "Sistema de Biblioteca Escolar",
+            Descricao = "Aplicação para controle de livros e empréstimos.",
+            CargaHoraria = 80
+        },
 
-    private int _proximoId = 1;
+        new Projeto
+        {
+            Id = 2,
+            Titulo = "Portal de Projetos Acadêmicos",
+            Descricao = "Sistema para divulgação de projetos desenvolvidos pelos estudantes.",
+            CargaHoraria = 60
+        }
+    ];
 
     public List<Projeto> Listar()
     {
         return _projetos;
+    }
+
+    public List<Projeto> PesquisarPorTitulo(string? titulo)
+    {
+        if (string.IsNullOrWhiteSpace(titulo))
+            return Listar();
+
+        return _projetos
+            .Where(projeto => projeto.Titulo.Contains(
+                titulo,
+                StringComparison.CurrentCultureIgnoreCase))
+            .ToList();
+    }
+
+    public List<Projeto> Ordenar(List<Projeto> projetos, string? ordenarPor)
+    {
+        return ordenarPor switch
+        {
+            "titulo" => projetos
+                .OrderBy(projeto => projeto.Titulo)
+                .ToList(),
+
+            "titulo_desc" => projetos
+                .OrderByDescending(projeto => projeto.Titulo)
+                .ToList(),
+
+            "carga" => projetos
+                .OrderBy(projeto => projeto.CargaHoraria)
+                .ToList(),
+
+            "carga_desc" => projetos
+                .OrderByDescending(projeto => projeto.CargaHoraria)
+                .ToList(),
+
+            _ => projetos
+        };
     }
 
     public Projeto? ObterPorId(int id)
@@ -23,7 +74,7 @@ public class ProjetoService : IProjetoService
     {
         var novoProjeto = new Projeto
         {
-            Id = _proximoId++,
+            Id = GerarNovoId(),
             Titulo = model.Titulo,
             Descricao = model.Descricao,
             CargaHoraria = model.CargaHoraria
@@ -56,5 +107,12 @@ public class ProjetoService : IProjetoService
         _projetos.Remove(projeto);
 
         return true;
+    }
+
+    private int GerarNovoId()
+    {
+        return _projetos.Count == 0
+            ? 1
+            : _projetos.Max(projeto => projeto.Id) + 1;
     }
 }

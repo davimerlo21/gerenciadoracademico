@@ -5,9 +5,11 @@ namespace GerenciadorAcademico.Services;
 
 public interface IProjetoService
 {
-    List<Projeto> Listar();
+    List<Projeto> PesquisarPorTitulo(string? titulo);
 
     Projeto? ObterPorId(int id);
+
+    List<Projeto> Ordenar(IEnumerable<Projeto> projetos, string? ordenarPor);
 
     void Adicionar(NovoProjetoViewModel model);
 

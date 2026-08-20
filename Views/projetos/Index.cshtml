@@ -1,88 +1,151 @@
-﻿@model IEnumerable<GerenciadorAcademico.Models.Projeto>
+﻿@model GerenciadorAcademico.ViewModels.ProjetosIndexViewModel
 
 @{
-    ViewData["Title"] = "Projetos";
+    ViewData["Title"] = "Projetos Acadêmicos";
 }
 
-@if (TempData["Mensagem"] is not null)
-{
-    <div class="alert alert-success alert-dismissible fade show" role="alert">
-        @TempData["Mensagem"]
+<div class="page-heading">
 
-        <button type="button"
-                class="btn-close"
-                data-bs-dismiss="alert"
-                aria-label="Fechar">
-        </button>
+    <div>
+        <h1>Projetos Acadêmicos</h1>
+        <p>Gerencie os projetos cadastrados.</p>
     </div>
-}
 
-<div class="d-flex justify-content-between align-items-center mb-4">
-
-    <h2>Projetos Cadastrados</h2>
-
-    <a asp-action="Cadastrar" class="btn btn-primary">
+    <a asp-action="Cadastrar" class="button">
         Novo Projeto
     </a>
 
 </div>
 
-@if (!Model.Any())
+<!-- PESQUISA -->
+<form asp-action="Index" method="get" class="toolbar">
+
+    <div class="search-form">
+
+        <input type="text"
+               name="pesquisa"
+               value="@Model.textopesquisa"
+               class="input"
+               placeholder="Pesquisar por título..." />
+
+        <input type="hidden"
+               name="ordenarPor"
+               value="@Model.ordenarPor" />
+
+        <button type="submit" class="button">
+            Pesquisar
+        </button>
+
+        <a asp-action="Index" class="button secondary">
+            Limpar
+        </a>
+
+    </div>
+
+</form>
+
+<!-- ORDENAÇÃO -->
+<div class="toolbar">
+
+    <span>Ordenar por:</span>
+
+    <a asp-action="Index"
+       asp-route-pesquisa="@Model.textopesquisa"
+       asp-route-ordenarPor="titulo"
+       class="button secondary">
+        Título ↑
+    </a>
+
+    <a asp-action="Index"
+       asp-route-pesquisa="@Model.textopesquisa"
+       asp-route-ordenarPor="titulo_desc"
+       class="button secondary">
+        Título ↓
+    </a>
+
+    <a asp-action="Index"
+       asp-route-pesquisa="@Model.textopesquisa"
+       asp-route-ordenarPor="carga"
+       class="button secondary">
+        Carga Horária ↑
+    </a>
+
+    <a asp-action="Index"
+       asp-route-pesquisa="@Model.textopesquisa"
+       asp-route-ordenarPor="carga_desc"
+       class="button secondary">
+        Carga Horária ↓
+    </a>
+
+</div>
+
+@if (TempData["Mensagem"] != null)
 {
-    <div class="alert alert-info">
-        Nenhum projeto cadastrado.
+    <div class="alert success">
+        @TempData["Mensagem"]
+    </div>
+}
+
+@if (Model.projetos.Count == 0)
+{
+    <div class="empty">
+        <p>Nenhum projeto cadastrado.</p>
     </div>
 }
 else
 {
-    <table class="table table-striped table-hover">
+    <div class="table-wrap">
 
-        <thead class="table-dark">
-            <tr>
-                <th>ID</th>
-                <th>Título</th>
-                <th>Descrição</th>
-                <th>Carga Horária</th>
-                <th>Ações</th>
-            </tr>
-        </thead>
+        <table>
 
-        <tbody>
-
-            @foreach (var item in Model)
-            {
+            <thead>
                 <tr>
-                    <td>@item.Id</td>
-
-                    <td>@item.Titulo</td>
-
-                    <td>@item.Descricao</td>
-
-                    <td>@item.CargaHoraria h</td>
-
-                    <td>
-                        <a asp-action="Detalhes"
-                           asp-route-id="@item.Id"
-                           class="btn btn-info btn-sm">
-                            Detalhes
-                        </a>
-
-                        <a asp-action="Editar"
-                           asp-route-id="@item.Id"
-                           class="btn btn-warning btn-sm">
-                            Editar
-                        </a>
-
-                        <a asp-action="Excluir"
-                           asp-route-id="@item.Id"
-                           class="btn btn-danger btn-sm">
-                            Excluir
-                        </a>
-                    </td>
+                    <th>Título</th>
+                    <th>Carga Horária</th>
+                    <th>Ações</th>
                 </tr>
-            }
+            </thead>
 
-        </tbody>
+            <tbody>
 
-    </table>
+                @foreach (var projeto in Model.projetos)
+                {
+                    <tr>
+
+                        <td>
+                            @projeto.Titulo
+                        </td>
+
+                        <td>
+                            @projeto.CargaHoraria horas
+                        </td>
+
+                        <td class="actions">
+
+                            <a asp-action="Detalhes"
+                               asp-route-id="@projeto.Id">
+                                Detalhes
+                            </a>
+
+                            <a asp-action="Editar"
+                               asp-route-id="@projeto.Id">
+                                Editar
+                            </a>
+
+                            <a asp-action="Excluir"
+                               asp-route-id="@projeto.Id"
+                               class="danger-link">
+                                Excluir
+                            </a>
+
+                        </td>
+
+                    </tr>
+                }
+
+            </tbody>
+
+        </table>
+
+    </div>
 }
